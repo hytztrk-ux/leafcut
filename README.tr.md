@@ -202,3 +202,7 @@ Hata bildirimlerine, fikirlere ve pull request'lere açığız; lütfen önce
 ## Lisans
 
 [MIT](LICENSE) © The leafcut contributors
+
+---
+
+<p align="center"><sub><a href="https://nexnexus.com">NEXNEXUS</a> bünyesinde geliştirilip sürdürülüyor.</sub></p>

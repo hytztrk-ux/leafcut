@@ -202,3 +202,7 @@ first. Issues and pull requests can be written in English or Turkish.
 ## License
 
 [MIT](LICENSE) © The leafcut contributors
+
+---
+
+<p align="center"><sub>Built and maintained at <a href="https://nexnexus.com">NEXNEXUS</a>.</sub></p>
