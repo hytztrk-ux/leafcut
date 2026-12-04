@@ -2,8 +2,10 @@
   <img src="assets/banner.svg" alt="leafcut：离线 PDF 工具箱。合并、拆分、旋转、压缩，不上传任何内容。" width="820">
 </p>
 
+<h3 align="center">你的 PDF，从不离开你的电脑。</h3>
+
 <p align="center">
-  在你自己的机器上合并、拆分、旋转和压缩 PDF，可以用小巧的桌面应用，也可以用命令行，无需上传任何文件。
+  用小巧的桌面应用或命令行合并、拆分、旋转和压缩 PDF：不上传、不注册账号、不联网。
 </p>
 
 <p align="center">
@@ -21,17 +23,19 @@
 
 ---
 
+<!-- GIF: 8-10 s screen capture (drop three PDFs, press Merge, result) goes here -->
 <p align="center">
   <img src="assets/gui-merge.png" alt="合并后列表中有三个 PDF 的 leafcut-gui" width="760">
 </p>
 
-<p align="center">
-  <img src="assets/cli-session.svg" alt="终端会话：leafcut merge、info、split 和 compress" width="720">
-</p>
+## 为什么选 leafcut？
 
-两张图都来自本仓库的发布版本，处理的是示例文件。在终端会话中，`report.pdf` 写入时没有压缩数据流，所以体积缩小了 65%；`scan.pdf` 是三页 JPEG 图片，几乎没有变化。这种差距很常见，详见[局限](#局限)。
+- **文件始终留在你的机器上。** 本仓库中没有任何网络代码，什么都不会被上传。
+- **一个可执行文件。** 不需要运行时、浏览器或服务器，也不依赖 C 库、Ghostscript 或 pdfium。
+- **两个前端，一个核心。** `leafcut` 命令行工具和 `leafcut-gui` 桌面应用都只是同一个库之上的薄薄一层。
+- **输入文件是安全的。** 除非你明确要求，输入文件永远不会被覆盖；输出先写入临时文件再重命名，所以程序崩溃也不会留下写了一半的 PDF。
 
-## 快速开始
+## 快速试用
 
 需要 Rust 1.88 或更高版本。
 
@@ -55,26 +59,26 @@ Linux、macOS 和 Windows 的预编译二进制文件在 [Releases 页面](https
 |------------|---|
 | `merge`    | 按给定顺序把多个 PDF 合并成一个 |
 | `split`    | 按页、按范围（`1-3,7,10-`）或每 N 页拆分成多个文件 |
-| `extract`  | 把选中的页面按任意顺序写入新文件 |
-| `delete`   | 删除页面 |
+| `extract` / `delete` | 把选中的页面按任意顺序写入新文件 / 删除页面 |
 | `rotate`   | 把全部或选中的页面旋转 90、180 或 270 度 |
 | `reorder`  | 重新排列页面，或倒序 |
-| `compress` | 无损优化；效果差异很大，详见[局限](#局限) |
+| `compress` | 无损优化；效果差异很大（详见下方“局限”） |
 | `info`     | 页数、页面尺寸、PDF 版本和元数据，以文本或 JSON 输出 |
 | `meta`     | 设置或清除标题、作者、主题、关键词、创建程序、生成程序 |
 
-桌面应用里有同样的操作。两个程序，共用一个库：
-
-- `leafcut` 是命令行工具。完整参考（含示例、页面范围语法和退出码）：[docs/cli.md](docs/cli.md)。
-- `leafcut-gui` 是一个原生窗口（egui）。可以用按钮、拖放或命令行参数添加文件；选择操作；运行。处理在后台线程中进行。界面支持英文和土耳其文，跟随系统语言。
-
-有几条规则在任何地方都成立：除非你明确要求（`--in-place`），输入文件永远不会被覆盖；已有的输出文件只有在使用 `--force`（或图形界面中的复选框）时才会被替换；输出先写入临时文件再重命名，所以程序崩溃也不会留下写了一半的 PDF。
+桌面应用里有同样的操作。`leafcut` 是命令行工具，完整参考（含示例、页面范围语法和退出码）：[docs/cli.md](docs/cli.md)。`leafcut-gui` 是一个原生窗口（egui）：可以用按钮、拖放或命令行参数添加文件；选择操作；运行。处理在后台线程中进行。界面支持英文和土耳其文，跟随系统语言。已有的输出文件只有在使用 `--force`（或图形界面中的复选框）时才会被替换；只有使用 `--in-place` 时才会覆盖输入文件。
 
 <p align="center">
-  <img src="assets/gui-compress.png" alt="压缩 report.pdf 之后的 leafcut-gui" width="640">
+  <img src="assets/cli-session.svg" alt="终端会话：leafcut merge、info、split 和 compress" width="720">
 </p>
 
-## 工作原理
+<p align="center"><sub>图片来自本仓库的发布版本，处理的是示例文件：<code>report.pdf</code> 写入时没有压缩数据流，所以缩小了 65%，而由三页 JPEG 图片组成的 <code>scan.pdf</code> 几乎没有变化，这种差距很常见（详见下方“局限”）。</sub></p>
+
+---
+
+<details>
+<summary><b>工作原理</b></summary>
+<br>
 
 ```mermaid
 flowchart LR
@@ -88,7 +92,11 @@ flowchart LR
 
 所有 PDF 逻辑都在 `leafcut-core` 中，这是一个基于 [`lopdf`](https://crates.io/crates/lopdf) 的纯 Rust 库。命令行和图形界面只是它之上的薄薄一层。本仓库中没有任何网络代码，也不依赖 C 库、Ghostscript 或 pdfium。
 
-## 与常见方案对比
+</details>
+
+<details>
+<summary><b>与常见方案对比</b></summary>
+<br>
 
 | | leafcut | 自托管 PDF 网页应用 | 在线 PDF 网站 |
 |---|---|---|---|
@@ -96,7 +104,11 @@ flowchart LR
 | 需要什么 | 一个可执行文件 | 一台服务器或容器，再加浏览器 | 浏览器和上传 |
 | 断网能用吗 | 能 | 仅当服务器在本地时 | 不能 |
 
-## 局限
+</details>
+
+<details>
+<summary><b>局限</b></summary>
+<br>
 
 leafcut v0.1 有意保持小巧。它*不*做的事：
 
@@ -108,9 +120,13 @@ leafcut v0.1 有意保持小巧。它*不*做的事：
 - **损坏的文件。** leafcut 依赖 lopdf 的解析器，它能修复许多损坏的文件，但不是全部。
 - **内存。** 文档在内存中处理；非常大的文件（数百 MB）需要相当的内存。
 
-## 安装
+</details>
 
-按[快速开始](#快速开始)从源码编译始终可行。
+<details>
+<summary><b>安装与实测数据</b></summary>
+<br>
+
+按上面“快速试用”中的步骤从源码编译始终可行。
 
 每个发布压缩包都包含两个程序：
 
@@ -131,7 +147,15 @@ leafcut v0.1 有意保持小巧。它*不*做的事：
 
 由于文档保存在内存中，内存占用随文档大小增长。
 
-## 作为库使用
+<p align="center">
+  <img src="assets/gui-compress.png" alt="压缩 report.pdf 之后的 leafcut-gui" width="640">
+</p>
+
+</details>
+
+<details>
+<summary><b>作为库使用</b></summary>
+<br>
 
 ```rust
 use leafcut_core::{merge_files, PageRanges, Pdf, Rotation};
@@ -152,7 +176,11 @@ crates/
   leafcut-gui    `leafcut-gui` 桌面应用（egui/eframe、rfd）
 ```
 
-## 路线图
+</details>
+
+<details>
+<summary><b>路线图</b></summary>
+<br>
 
 后续版本的想法，欢迎贡献：
 
@@ -165,11 +193,13 @@ crates/
 - 图片转 PDF，PDF 转图片
 - 签名的 macOS/Windows 二进制文件，以及包管理器发布（winget、Homebrew、Flatpak）
 
-## 参与贡献
+</details>
+
+---
+
+## 参与贡献与许可证
 
 欢迎提交 bug 报告、想法和 pull request；请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。Issue 和 pull request 可以用英文或土耳其文撰写，也欢迎使用中文。
-
-## 许可证
 
 [MIT](LICENSE) © leafcut 贡献者
 

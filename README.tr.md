@@ -2,8 +2,10 @@
   <img src="assets/banner.svg" alt="leafcut: çevrimdışı PDF araç takımı. Birleştir, böl, döndür, küçült. Hiçbir şey yüklenmez." width="820">
 </p>
 
+<h3 align="center">PDF'lerin bilgisayarından hiç çıkmasın.</h3>
+
 <p align="center">
-  PDF'leri kendi bilgisayarınızda birleştirin, bölün, döndürün ve küçültün. Küçük bir masaüstü uygulamasıyla ya da komut satırından; hiçbir dosya bir yere yüklenmeden.
+  PDF'leri küçük bir masaüstü uygulamasıyla ya da komut satırından birleştirin, bölün, döndürün ve küçültün: dosya yükleme yok, hesap yok, ağ yok.
 </p>
 
 <p align="center">
@@ -19,21 +21,21 @@
 
 ---
 
+<!-- GIF: 8-10 s screen capture (drop three PDFs, press Merge, result) goes here -->
 <p align="center">
   <img src="assets/gui-info-tr.png" alt="Türkçe arayüzle leafcut-gui: report.pdf için Bilgi işleminin sonucu" width="760">
 </p>
 
-<p align="center">
-  <img src="assets/cli-session.svg" alt="Terminal oturumu: leafcut merge, info, split ve compress" width="720">
-</p>
+<p align="center"><sub>Arayüz sistem dili Türkçe olduğu için Türkçe açıldı; komut satırı çıktıları şimdilik yalnızca İngilizce.</sub></p>
 
-İki görüntü de bu depodaki sürüm derlemesinin örnek dosyalar üzerinde gerçekten çalıştırılmasıyla
-alındı. Arayüz sistem dili Türkçe olduğu için Türkçe açıldı; komut satırı çıktıları şimdilik
-yalnızca İngilizce. Terminal oturumundaki `report.pdf` akışları sıkıştırılmadan yazılmış bir dosya,
-bu yüzden %65 küçülüyor; `scan.pdf` ise üç sayfalık JPEG görüntülerden oluşuyor ve neredeyse hiç
-değişmiyor. Bu fark olağan, ayrıntısı [Sınırlamalar](#sınırlamalar) bölümünde.
+## Neden leafcut?
 
-## Hızlı başlangıç
+- **Dosyaların bilgisayarında kalır.** Depoda ağ kodu yok; hiçbir şey bir yere yüklenmez.
+- **Tek bir çalıştırılabilir dosya.** Çalışma zamanı, tarayıcı ya da sunucu gerekmez; C kütüphanesi, Ghostscript ya da pdfium da kullanılmaz.
+- **İki arayüz, tek çekirdek.** `leafcut` komut satırı aracı ve `leafcut-gui` masaüstü uygulaması aynı kütüphanenin üzerinde ince katmanlar.
+- **Girdilerin güvende.** Siz istemedikçe girdi dosyalarının üzerine yazılmaz; çıktılar önce geçici bir dosyaya yazılıp sonra yeniden adlandırılır, bu yüzden bir çökme yarım kalmış bir PDF bırakmaz.
+
+## Hemen dene
 
 Rust 1.88 ya da daha yenisi gerekir.
 
@@ -59,28 +61,32 @@ Linux, macOS ve Windows için hazır derlenmiş dosyalar [Releases sayfasında](
 |------------|---|
 | `merge`    | Birden fazla PDF'i verilen sırayla tek dosyada birleştirir |
 | `split`    | Her sayfayı, her aralığı (`1-3,7,10-`) ya da her N sayfayı ayrı dosyaya böler |
-| `extract`  | Seçilen sayfaları istediğiniz sırayla yeni bir dosyaya yazar |
-| `delete`   | Sayfaları siler |
+| `extract` / `delete` | Seçilen sayfaları istediğiniz sırayla yeni bir dosyaya yazar / sayfaları siler |
 | `rotate`   | Tüm sayfaları ya da seçilenleri 90, 180 veya 270 derece döndürür |
 | `reorder`  | Sayfaları yeni bir sıraya koyar ya da tersine çevirir |
-| `compress` | Kayıpsız küçültme; sonuç dosyaya göre çok değişir, bkz. [Sınırlamalar](#sınırlamalar) |
+| `compress` | Kayıpsız küçültme; sonuç dosyaya göre çok değişir (aşağıdaki Sınırlamalar bölümüne bakın) |
 | `info`     | Sayfa sayısı, sayfa boyutları, PDF sürümü ve üst veri; metin ya da JSON |
 | `meta`     | Başlık, yazar, konu, anahtar kelimeler, oluşturan ve üreten uygulama bilgisini ayarlar ya da siler |
 
-Aynı işlemler masaüstü uygulamasında da var. İki program, ortak bir kütüphane:
+Aynı işlemler masaüstü uygulamasında da var. `leafcut` komut satırı aracı; örnekler, sayfa aralığı
+yazımı ve çıkış kodlarıyla tam başvuru: [docs/cli.tr.md](docs/cli.tr.md). `leafcut-gui` tek
+pencereli yerel bir uygulama (egui): dosyaları düğmeyle, sürükleyip bırakarak ya da komut satırında
+yollarını vererek ekleyin, işlemi seçin, çalıştırın. İşlem arka planda yürür, pencere donmaz.
+Arayüz Türkçe ve İngilizce; açılışta sistem dilini izler, sağ üst köşeden değiştirilebilir. Var
+olan çıktılar yalnızca `--force` ile (arayüzde ilgili kutuyla) değiştirilir; girdilerin üzerine
+yalnızca `--in-place` ile yazılır.
 
-- `leafcut` komut satırı aracı. Örnekler, sayfa aralığı yazımı ve çıkış kodlarıyla tam başvuru:
-  [docs/cli.tr.md](docs/cli.tr.md).
-- `leafcut-gui` tek pencereli yerel bir uygulama (egui). Dosyaları düğmeyle, sürükleyip bırakarak
-  ya da komut satırında yollarını vererek ekleyin, işlemi seçin, çalıştırın. İşlem arka planda
-  yürür, pencere donmaz. Arayüz Türkçe ve İngilizce; açılışta sistem dilini izler, sağ üst köşeden
-  değiştirilebilir.
+<p align="center">
+  <img src="assets/cli-session.svg" alt="Terminal oturumu: leafcut merge, info, split ve compress" width="720">
+</p>
 
-Her yerde geçerli birkaç kural: siz istemedikçe (`--in-place`) girdi dosyalarının üzerine yazılmaz,
-var olan çıktılar yalnızca `--force` ile (arayüzde ilgili kutuyla) değiştirilir, çıktılar önce
-geçici bir dosyaya yazılıp sonra yeniden adlandırılır. Bir çökme yarım kalmış bir PDF bırakmaz.
+<p align="center"><sub>Görüntüler bu depodaki sürüm derlemesinin örnek dosyalar üzerinde çalıştırılmasıyla alındı: akışları sıkıştırılmadan yazılmış <code>report.pdf</code> %65 küçülüyor, üç sayfalık JPEG görüntüden oluşan <code>scan.pdf</code> ise neredeyse hiç değişmiyor; bu fark olağan (aşağıdaki Sınırlamalar bölümüne bakın).</sub></p>
 
-## Nasıl çalışır
+---
+
+<details>
+<summary><b>Nasıl çalışır</b></summary>
+<br>
 
 ```mermaid
 flowchart LR
@@ -96,7 +102,11 @@ Tüm PDF mantığı, [`lopdf`](https://crates.io/crates/lopdf) üzerine kurulu s
 `leafcut-core` içinde. Komut satırı aracı ve arayüz bunun üzerinde ince katmanlar. Depoda ağ kodu
 yok; C kütüphanesi, Ghostscript ya da pdfium kullanılmıyor.
 
-## Alışılmış seçeneklerle karşılaştırma
+</details>
+
+<details>
+<summary><b>Alışılmış seçeneklerle karşılaştırma</b></summary>
+<br>
 
 | | leafcut | Kendi sunucunuzdaki PDF web uygulaması | Çevrimiçi PDF sitesi |
 |---|---|---|---|
@@ -104,7 +114,11 @@ yok; C kütüphanesi, Ghostscript ya da pdfium kullanılmıyor.
 | Ne gerekir | tek bir çalıştırılabilir dosya | sunucu ya da konteyner, ardından tarayıcı | tarayıcı ve dosya yükleme |
 | Ağ olmadan çalışır mı | evet | yalnızca sunucu yereldeyse | hayır |
 
-## Sınırlamalar
+</details>
+
+<details>
+<summary><b>Sınırlamalar</b></summary>
+<br>
 
 leafcut v0.1 bilerek küçük tutuldu. Neleri *yapmadığı*:
 
@@ -134,9 +148,13 @@ leafcut v0.1 bilerek küçük tutuldu. Neleri *yapmadığı*:
 - **Bellek.** Belgeler bellekte işlenir; çok büyük dosyalar (yüzlerce MB) benzer miktarda RAM
   gerektirir.
 
-## Kurulum
+</details>
 
-Bugün kesin çalışan yol, [hızlı başlangıçtaki](#hızlı-başlangıç) gibi kaynak koddan derlemek.
+<details>
+<summary><b>Kurulum ve ölçülen değerler</b></summary>
+<br>
+
+Bugün kesin çalışan yol, yukarıdaki Hemen dene bölümündeki gibi kaynak koddan derlemek.
 
 Sürüm arşivleri yayımlandığında her birinde iki program da bulunacak:
 
@@ -159,7 +177,11 @@ Sürüm profili (thin LTO, strip edilmiş), x86_64 Linux, rustc 1.97.0:
 
 Belgeler bellekte tutulduğu için bellek kullanımı dosya boyutuyla artar.
 
-## Kütüphane olarak kullanım
+</details>
+
+<details>
+<summary><b>Kütüphane olarak kullanım</b></summary>
+<br>
 
 ```rust
 use leafcut_core::{merge_files, PageRanges, Pdf, Rotation};
@@ -180,7 +202,11 @@ crates/
   leafcut-gui    `leafcut-gui` masaüstü uygulaması (egui/eframe, rfd)
 ```
 
-## Yol haritası
+</details>
+
+<details>
+<summary><b>Yol haritası</b></summary>
+<br>
 
 Sonraki sürümler için fikirler; katkılara açığız:
 
@@ -193,13 +219,15 @@ Sonraki sürümler için fikirler; katkılara açığız:
 - Görüntüden PDF'e ve PDF'ten görüntüye dönüştürme
 - İmzalı macOS/Windows dosyaları ve paket yöneticisi dağıtımları (winget, Homebrew, Flatpak)
 
-## Katkıda bulunma
+</details>
+
+---
+
+## Katkı ve lisans
 
 Hata bildirimlerine, fikirlere ve pull request'lere açığız; lütfen önce
 [CONTRIBUTING.md](CONTRIBUTING.md) dosyasını okuyun. Issue ve pull request'leri Türkçe ya da
 İngilizce yazabilirsiniz.
-
-## Lisans
 
 [MIT](LICENSE) © The leafcut contributors
 

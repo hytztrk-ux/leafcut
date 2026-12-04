@@ -2,8 +2,10 @@
   <img src="assets/banner.svg" alt="leafcut: offline PDF toolkit. Merge, split, rotate, compress. Nothing is uploaded." width="820">
 </p>
 
+<h3 align="center">Your PDFs never leave your machine.</h3>
+
 <p align="center">
-  Merge, split, rotate and compress PDFs on your own machine, from a small desktop app or the command line, without uploading anything.
+  Merge, split, rotate and compress PDFs from a small desktop app or the command line: no upload, no account, no network.
 </p>
 
 <p align="center">
@@ -19,20 +21,19 @@
 
 ---
 
+<!-- GIF: 8-10 s screen capture (drop three PDFs, press Merge, result) goes here -->
 <p align="center">
   <img src="assets/gui-merge.png" alt="leafcut-gui with three PDFs in the list after a merge" width="760">
 </p>
 
-<p align="center">
-  <img src="assets/cli-session.svg" alt="Terminal session: leafcut merge, info, split and compress" width="720">
-</p>
+## Why leafcut?
 
-Both pictures are from the release build in this repository, run on sample files. In the terminal
-session, `report.pdf` was written without stream compression, which is why it shrinks by 65%;
-`scan.pdf` is three pages of JPEG images and barely changes. That gap is typical, see
-[Limitations](#limitations).
+- **Your files stay on your machine.** There is no networking code in this repository; nothing is uploaded.
+- **One executable.** No runtime, no browser, no server; no C libraries, Ghostscript or pdfium either.
+- **Two front ends, one core.** The `leafcut` command-line tool and the `leafcut-gui` desktop app are thin layers over the same library.
+- **Your inputs are safe.** Inputs are never overwritten unless you ask for it, and outputs go to a temporary file that is renamed at the end, so a crash does not leave a half-written PDF.
 
-## Quick start
+## Try it
 
 You need Rust 1.88 or newer.
 
@@ -58,32 +59,31 @@ Prebuilt binaries for Linux, macOS and Windows are on the [Releases page](https:
 |------------|---|
 | `merge`    | Combine several PDFs into one, in the order given |
 | `split`    | One file per page, per range (`1-3,7,10-`), or every N pages |
-| `extract`  | Write selected pages to a new file, in any order |
-| `delete`   | Remove pages |
+| `extract` / `delete` | Write selected pages to a new file, in any order / remove pages |
 | `rotate`   | Rotate all or selected pages by 90, 180 or 270 degrees |
 | `reorder`  | Put pages in a new order, or reverse them |
-| `compress` | Lossless optimisation; results vary a lot, see [Limitations](#limitations) |
+| `compress` | Lossless optimisation; results vary a lot (see Limitations below) |
 | `info`     | Page count, page sizes, PDF version and metadata, as text or JSON |
 | `meta`     | Set or clear title, author, subject, keywords, creator, producer |
 
-The same operations are in the desktop app. Two programs, one shared library:
-
-- `leafcut` is the command-line tool. Full reference with examples, page-range syntax and exit
-  codes: [docs/cli.md](docs/cli.md).
-- `leafcut-gui` is a single native window (egui). Add files with the button, by drag and drop, or
-  by passing paths on the command line; pick an operation; run. Work happens on a background
-  thread. The interface is in English and Turkish and follows the system language.
-
-Some ground rules hold everywhere: inputs are never overwritten unless you ask for it
-(`--in-place`), existing outputs are only replaced with `--force` (or the checkbox in the GUI),
-and outputs are written to a temporary file and renamed, so a crash does not leave a half-written
-PDF.
+The same operations are in the desktop app. `leafcut` is the command-line tool; full reference
+with examples, page-range syntax and exit codes: [docs/cli.md](docs/cli.md). `leafcut-gui` is a
+single native window (egui): add files with the button, by drag and drop, or by passing paths on
+the command line; pick an operation; run. Work happens on a background thread. The interface is in
+English and Turkish and follows the system language. Existing outputs are only replaced with
+`--force` (or the checkbox in the GUI); inputs are only overwritten with `--in-place`.
 
 <p align="center">
-  <img src="assets/gui-compress.png" alt="leafcut-gui after compressing report.pdf" width="640">
+  <img src="assets/cli-session.svg" alt="Terminal session: leafcut merge, info, split and compress" width="720">
 </p>
 
-## How it works
+<p align="center"><sub>Release build of this repository on sample files: <code>report.pdf</code> was written without stream compression and shrinks by 65%, while <code>scan.pdf</code> (three pages of JPEG images) barely changes, a typical gap (see Limitations below).</sub></p>
+
+---
+
+<details>
+<summary><b>How it works</b></summary>
+<br>
 
 ```mermaid
 flowchart LR
@@ -99,7 +99,11 @@ All PDF logic lives in `leafcut-core`, a pure Rust library built on
 [`lopdf`](https://crates.io/crates/lopdf). The CLI and the GUI are thin front ends over it. There
 is no networking code in this repository, and no C libraries, Ghostscript or pdfium are involved.
 
-## Compared with the usual options
+</details>
+
+<details>
+<summary><b>Compared with the usual options</b></summary>
+<br>
 
 | | leafcut | Self-hosted PDF web app | Online PDF website |
 |---|---|---|---|
@@ -107,7 +111,11 @@ is no networking code in this repository, and no C libraries, Ghostscript or pdf
 | What you need | one executable | a server or container, then a browser | a browser and an upload |
 | Works without a network | yes | only if the server is local | no |
 
-## Limitations
+</details>
+
+<details>
+<summary><b>Limitations</b></summary>
+<br>
 
 leafcut v0.1 is deliberately small. What it does *not* do:
 
@@ -135,9 +143,13 @@ leafcut v0.1 is deliberately small. What it does *not* do:
 - **Memory.** Documents are processed in memory; very large files (hundreds of MB) need a
   comparable amount of RAM.
 
-## Installing
+</details>
 
-Building from source as in the [quick start](#quick-start) is the path that works today.
+<details>
+<summary><b>Installing and measured numbers</b></summary>
+<br>
+
+Building from source as in Try it above is the path that works today.
 
 Once release archives exist, each will contain both programs:
 
@@ -160,7 +172,15 @@ Release profile (thin LTO, stripped), x86_64 Linux, rustc 1.97.0:
 
 Memory grows with document size, since documents are held in memory.
 
-## Using the library
+<p align="center">
+  <img src="assets/gui-compress.png" alt="leafcut-gui after compressing report.pdf" width="640">
+</p>
+
+</details>
+
+<details>
+<summary><b>Using the library</b></summary>
+<br>
 
 ```rust
 use leafcut_core::{merge_files, PageRanges, Pdf, Rotation};
@@ -181,7 +201,11 @@ crates/
   leafcut-gui    the `leafcut-gui` desktop app (egui/eframe, rfd)
 ```
 
-## Roadmap
+</details>
+
+<details>
+<summary><b>Roadmap</b></summary>
+<br>
 
 Ideas for later versions; contributions welcome:
 
@@ -194,12 +218,14 @@ Ideas for later versions; contributions welcome:
 - Images to PDF and PDF to images
 - Signed macOS/Windows binaries and package-manager releases (winget, Homebrew, Flatpak)
 
-## Contributing
+</details>
+
+---
+
+## Contributing and license
 
 Bug reports, ideas and pull requests are welcome; please read [CONTRIBUTING.md](CONTRIBUTING.md)
 first. Issues and pull requests can be written in English or Turkish.
-
-## License
 
 [MIT](LICENSE) © The leafcut contributors
 
